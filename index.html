@@ -37,7 +37,8 @@ a:focus-visible{outline:2px solid var(--brass);outline-offset:4px;}
 
 /* layout */
 .wrap{width:min(1080px,100% - 40px);margin-inline:auto;}
-header{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px);background:rgba(14,17,19,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+header{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px);background:rgba(14,17,19,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:border-color .25s ease,background .25s ease;}
+header.scrolled{border-bottom-color:transparent;}
 nav{display:flex;justify-content:space-between;align-items:center;height:60px;}
 .logo{font:600 22px var(--serif);letter-spacing:.02em;}
 nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:15px;color:var(--muted);}
@@ -91,8 +92,8 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line);color:var(--muted);f
 .logo:hover{color:var(--brass);letter-spacing:.14em;}
 nav ul a{position:relative;transition:color .3s,transform .2s;}
 nav ul a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .25s;}
-nav ul a.on::after{transform:scaleX(1);}
-nav ul a.on{color:var(--text);}
+nav ul a.clicked::after,nav ul a:active::after{transform:scaleX(1);}
+nav ul a.clicked,nav ul a:active{color:var(--text);}
 nav ul a:active{transform:scale(.94);}
 .hero h1 span{background:linear-gradient(90deg,#b99b64,#f2e2b8,#b99b64);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite;}
 @keyframes sheen{to{background-position:200% center;}}
@@ -160,8 +161,21 @@ nav{gap:22px;}
 .icon-link svg,.icon-button svg{width:21px;height:21px;fill:currentColor;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 .icon-button svg{fill:none;}
 .icon-link:hover,.icon-button:hover{color:var(--brass);}
-.language-label{font-size:16px;margin-right:-10px;}
-.language-select{font:500 12px var(--sans);color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:7px 5px;max-width:108px;}
+.lang-dropdown{position:relative;display:inline-flex;align-items:center;}
+.lang-trigger{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;font:500 12.5px var(--sans);color:var(--text);background:rgba(21,26,28,.88);border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:border-color .25s,background .25s,color .25s,box-shadow .25s;white-space:nowrap;}
+.lang-trigger:hover,.lang-dropdown.open .lang-trigger{border-color:var(--brass);color:var(--brass);box-shadow:0 6px 20px -10px rgba(185,155,100,.65);}
+.lang-trigger svg.globe{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none;}
+.lang-trigger svg.chev{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease;flex:none;}
+.lang-dropdown.open .lang-trigger svg.chev{transform:rotate(180deg);}
+.lang-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:142px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px -12px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s ease,transform .2s ease,visibility .2s;z-index:30;}
+[dir="rtl"] .lang-menu{right:auto;left:0;}
+.lang-dropdown.open .lang-menu{opacity:1;visibility:visible;transform:translateY(0);}
+.lang-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 11px;border:0;border-radius:7px;background:transparent;color:var(--text);font:500 13px var(--sans);text-align:start;cursor:pointer;transition:background .18s,color .18s;}
+.lang-option:hover{background:rgba(185,155,100,.14);color:var(--brass);}
+.lang-option[aria-selected="true"]{background:rgba(185,155,100,.2);color:var(--brass);font-weight:600;}
+.lang-option .lang-code{font-size:10.5px;letter-spacing:.06em;opacity:.72;text-transform:uppercase;}
+body.light-mode .lang-trigger{background:rgba(255,253,248,.9);}
+body.light-mode .lang-menu{box-shadow:0 16px 34px -12px rgba(36,37,34,.18);}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;}
 .footer-contact{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
 .footer-contact a{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;transition:color .25s;}
@@ -175,9 +189,10 @@ body.light-mode header{background:rgba(244,241,233,.82);}
 body.light-mode .skills li{background:rgba(255,253,248,.72);}
 body.light-mode .about p{color:#514e47;}
 @media(max-width:820px){nav{height:auto;min-height:60px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;row-gap:10px}.nav-links{order:3;flex-basis:100%;justify-content:center;gap:22px!important}.nav-tools{margin-left:auto}.footer-inner{align-items:flex-start}.footer-contact{gap:14px}}
-@media(max-width:460px){.nav-links{gap:14px!important;font-size:12px!important}.nav-tools{gap:10px}.language-select{max-width:92px}.footer-contact{flex-direction:column;align-items:flex-start}.copyright{width:100%}}
+@media(max-width:460px){.nav-links{gap:14px!important;font-size:12px!important}.nav-tools{gap:10px}.lang-trigger{padding:5px 9px;font-size:11.5px}.footer-contact{flex-direction:column;align-items:flex-start}.copyright{width:100%}}
 
 </style>
+<script>(function(){try{var l=localStorage.getItem('portfolio_selected_lang');if(l==='ru'||l==='ar'){document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl';}}catch(e){}})();</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
@@ -197,10 +212,18 @@ body.light-mode .about p{color:#514e47;}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.07c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.74 2.36 3.42 1.78.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.24-5.1 5.52.4.35.75 1.03.75 2.08V22c0 .29.2.63.76.53A11.1 11.1 0 0 0 12 .9Z"/></svg>
       </a>
       <button class="icon-button" id="themeToggle" type="button" aria-label="Tungi rejim" title="Tungi rejim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg></button>
-      <label class="language-label" for="languageSelect">🌐</label>
-      <select id="languageSelect" class="language-select" aria-label="Tilni tanlash">
-        <option value="uz">O‘zbekcha</option><option value="ru">Русский</option><option value="ar">العربية</option>
-      </select>
+      <div class="lang-dropdown" id="langDropdown">
+        <button type="button" class="lang-trigger" id="langTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Tilni tanlash">
+          <svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span id="langCurrentLabel">O‘zbekcha</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="lang-menu" id="langMenu" role="listbox" aria-label="Tilni tanlash">
+          <button type="button" class="lang-option" role="option" data-lang="uz" aria-selected="true"><span>O‘zbekcha</span><span class="lang-code">UZ</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="ru" aria-selected="false"><span>Русский</span><span class="lang-code">RU</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="ar" aria-selected="false"><span>العربية</span><span class="lang-code">AR</span></button>
+        </div>
+      </div>
     </div>
   </nav>
 </header>
@@ -273,16 +296,27 @@ body.light-mode .about p{color:#514e47;}
 (function(){
   var d=document, root=d.documentElement;
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var header=d.querySelector('header');
   var links=[].slice.call(d.querySelectorAll('nav ul a'));
-  var secs=links.map(function(a){return d.querySelector(a.getAttribute('href'));});
   var bar=d.getElementById('bar');
+  var clickScrollLock=false, clickLockTimer=null;
   function onScroll(){
     var h=root.scrollHeight-innerHeight;
     bar.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';
-    var y=scrollY+innerHeight*0.35, cur=-1;
-    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) cur=i; });
-    links.forEach(function(a,i){ a.classList.toggle('on',i===cur); });
+    if(header) header.classList.toggle('scrolled',scrollY>8);
+    if(!clickScrollLock){
+      links.forEach(function(a){ a.classList.remove('clicked'); });
+    }
   }
+  links.forEach(function(a){
+    a.addEventListener('click',function(){
+      links.forEach(function(item){ item.classList.remove('clicked'); });
+      a.classList.add('clicked');
+      clickScrollLock=true;
+      clearTimeout(clickLockTimer);
+      clickLockTimer=setTimeout(function(){ clickScrollLock=false; },900);
+    });
+  });
   addEventListener('scroll',onScroll,{passive:true});
   addEventListener('resize',onScroll);
   onScroll();
@@ -321,23 +355,74 @@ body.light-mode .about p{color:#514e47;}
     ru:{navAbout:'Обо мне',navSkills:'Навыки',navProjects:'Проекты',heroRole:'16-летний Full-Stack разработчик из Намангана. Создаю быстрые, понятные и красивые сайты.',projectsBtn:'Смотреть проекты',contactBtn:'Связаться',about:'Обо мне',skills:'Навыки',projects:'Проекты',aboutLead:'Веб-разработка — моё увлечение и будущая профессия.',aboutText1:'Здравствуйте! Меня зовут Халилуллох, я 16-летний full-stack разработчик из Намангана. Занимаюсь веб-разработкой 7 месяцев. За это время изучил основы HTML, CSS и JavaScript и создал собственные проекты.',aboutText2:'Для меня важно, чтобы сайт был не только красивым, но и удобным. Поэтому я уделяю особое внимание структуре, цветам и скорости каждой страницы.',aboutText3:'Сейчас учусь в учебном центре Algoritm и углублённо изучаю TypeScript. Моя цель — получить опыт и стать профессиональным full-stack разработчиком.',note:'Сейчас изучаю: TypeScript. Учебный центр: Algoritm.',open:'Открыть сайт'},
     ar:{navAbout:'نبذة عني',navSkills:'المهارات',navProjects:'المشاريع',heroRole:'مطور Full-Stack يبلغ 16 عامًا من نامانغان. أنشئ مواقع سريعة وواضحة وجميلة.',projectsBtn:'عرض المشاريع',contactBtn:'تواصل معي',about:'نبذة عني',skills:'المهارات',projects:'المشاريع',aboutLead:'تطوير الويب هو شغفي ومهنتي المستقبلية.',aboutText1:'مرحبًا! اسمي خليل الله، مطور full-stack يبلغ 16 عامًا من مدينة نامانغان. أتعلم تطوير الويب منذ 7 أشهر، وخلال هذه الفترة تعلمت أساسيات HTML وCSS وJavaScript وأنشأت مشاريعي الخاصة.',aboutText2:'من المهم بالنسبة لي أن يكون الموقع جميلًا وسهل الاستخدام. لذلك أهتم بتنسيق الصفحات والألوان والسرعة.',aboutText3:'أدرس حاليًا في مركز Algoritm التعليمي وأتعمق في TypeScript. هدفي اكتساب الخبرة وأن أصبح مطور full-stack محترفًا.',note:'أتعلم حاليًا: TypeScript. المركز التعليمي: Algoritm.',open:'افتح الموقع'}
   };
-  var languageSelect=d.getElementById('languageSelect');
-  var original={};
-  function remember(el,key){if(!(key in original)) original[key]=el.textContent;}
+  var LANG_KEY='portfolio_selected_lang';
+  var langNames={uz:'O‘zbekcha',ru:'Русский',ar:'العربية'};
+  var langDropdown=d.getElementById('langDropdown');
+  var langTrigger=d.getElementById('langTrigger');
+  var langCurrentLabel=d.getElementById('langCurrentLabel');
+  var langOptions=[].slice.call(d.querySelectorAll('.lang-option'));
+
+  function getSavedLang(){
+    try{
+      var saved=localStorage.getItem(LANG_KEY);
+      if(saved && translations[saved]) return saved;
+    }catch(e){}
+    return 'uz';
+  }
+
   function applyLanguage(lang){
-    var t=translations[lang]||translations.uz;
+    if(!translations[lang]) lang='uz';
+    try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+    var t=translations[lang];
     d.documentElement.lang=lang;
     d.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    if(langCurrentLabel) langCurrentLabel.textContent=langNames[lang]||langNames.uz;
+    langOptions.forEach(function(opt){
+      opt.setAttribute('aria-selected',String(opt.getAttribute('data-lang')===lang));
+    });
     d.querySelectorAll('[data-i18n]').forEach(function(el){var key=el.getAttribute('data-i18n');if(t[key])el.textContent=t[key];});
-    var role=d.querySelector('.role');role.textContent=t.heroRole;
-    var buttons=d.querySelectorAll('.hero .btn');buttons[0].textContent=t.projectsBtn;buttons[1].textContent=t.contactBtn;
+    var role=d.querySelector('.role');if(role)role.textContent=t.heroRole;
+    var buttons=d.querySelectorAll('.hero .btn');if(buttons[0])buttons[0].textContent=t.projectsBtn;if(buttons[1])buttons[1].textContent=t.contactBtn;
     var sections=d.querySelectorAll('main section');
-    sections[0].querySelector('h2').textContent=t.about;sections[1].querySelector('h2').textContent=t.skills;sections[2].querySelector('h2').textContent=t.projects;
-    var about=sections[0].querySelectorAll('.about p');about[0].textContent=t.aboutLead;about[1].textContent=t.aboutText1;about[2].textContent=t.aboutText2;about[3].textContent=t.aboutText3;
-    d.querySelector('.note').textContent=t.note;
+    if(sections[0])sections[0].querySelector('h2').textContent=t.about;
+    if(sections[1])sections[1].querySelector('h2').textContent=t.skills;
+    if(sections[2])sections[2].querySelector('h2').textContent=t.projects;
+    var about=sections[0]?sections[0].querySelectorAll('.about p'):[];
+    if(about[0])about[0].textContent=t.aboutLead;
+    if(about[1])about[1].textContent=t.aboutText1;
+    if(about[2])about[2].textContent=t.aboutText2;
+    if(about[3])about[3].textContent=t.aboutText3;
+    var note=d.querySelector('.note');if(note)note.textContent=t.note;
     d.querySelectorAll('.visit').forEach(function(a){a.textContent=t.open;});
   }
-  languageSelect.addEventListener('change',function(){applyLanguage(this.value);});
+
+  function closeLangMenu(){
+    if(!langDropdown||!langTrigger) return;
+    langDropdown.classList.remove('open');
+    langTrigger.setAttribute('aria-expanded','false');
+  }
+
+  if(langTrigger && langDropdown){
+    langTrigger.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=!langDropdown.classList.contains('open');
+      langDropdown.classList.toggle('open',open);
+      langTrigger.setAttribute('aria-expanded',String(open));
+    });
+  }
+  langOptions.forEach(function(opt){
+    opt.addEventListener('click',function(e){
+      e.stopPropagation();
+      applyLanguage(opt.getAttribute('data-lang'));
+      closeLangMenu();
+    });
+  });
+  d.addEventListener('click',closeLangMenu);
+  d.addEventListener('keydown',function(e){ if(e.key==='Escape') closeLangMenu(); });
+
+  // Sahifa qayta yuklanganda / render bo'lganda tanlangan tilni saqlab qolish
+  applyLanguage(getSavedLang());
+  addEventListener('pageshow',function(){ applyLanguage(getSavedLang()); });
 })();
 </script>
 </body>
